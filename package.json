@@ -1,0 +1,8 @@
+{
+  "name": "ai-battery",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Verified AI provider quota and API balance monitor",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" }
+}

@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Battery — Verified AI Quota & API Monitor</title>
+<style>
+:root{
+  --bg:#070b13;
+  --bg-soft:#0b1220;
+  --card:rgba(15,24,40,.82);
+  --card-solid:#101a2b;
+  --ink:#edf5ff;
+  --mute:#8797b0;
+  --line:rgba(151,178,215,.15);
+  --accent:#69e5ff;
+  --accent-2:#9b8cff;
+  --ok:#47e2b0;
+  --warn:#ffc36e;
+  --bad:#ff718e;
+  --shadow:0 18px 55px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.035);
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+:root[data-theme="light"]{
+  --bg:#eef3fb;--bg-soft:#e6edf8;--card:rgba(255,255,255,.86);--card-solid:#fff;
+  --ink:#17243a;--mute:#64748b;--line:rgba(51,75,112,.15);--accent:#087fbb;--accent-2:#7662db;
+  --ok:#109d78;--warn:#bd790d;--bad:#d74464;--shadow:0 18px 45px rgba(33,54,88,.10),inset 0 1px 0 rgba(255,255,255,.9);
+  color-scheme:light
+}
+html{scroll-padding-top:90px;scroll-behavior:smooth;background:var(--bg)}
+*{box-sizing:border-box}
+body{
+  position:relative;isolation:isolate;margin:0;min-height:100vh;overflow-x:hidden;
+  background:radial-gradient(ellipse at 14% 0%,rgba(40,112,170,.16),transparent 34%),
+             radial-gradient(ellipse at 92% 18%,rgba(114,83,202,.14),transparent 32%),
+             linear-gradient(145deg,var(--bg),var(--bg-soft) 58%,var(--bg));
+  color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  letter-spacing:.005em
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.18;
+  background-image:linear-gradient(rgba(130,160,205,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(130,160,205,.09) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 88%)
+}
+body:after{
+  content:"";position:fixed;width:460px;height:460px;right:-210px;bottom:-230px;z-index:-1;pointer-events:none;
+  border-radius:50%;background:rgba(69,199,255,.08);filter:blur(90px)
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:14px clamp(16px,3vw,34px);
+  background:rgba(7,11,19,.76);border-bottom:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)
+}
+:root[data-theme="light"] .top{background:rgba(245,248,253,.82)}
+.logo{display:flex;align-items:center;gap:10px;margin-inline-end:auto;font-size:17px;font-weight:800;letter-spacing:-.045em;color:var(--ink)}
+.logo:first-letter{filter:drop-shadow(0 0 9px rgba(105,229,255,.65))}
+.ib{
+  width:42px;height:42px;padding:0;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.035);
+  display:grid;place-items:center;font-size:17px;transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease
+}
+.ib:hover{transform:translateY(-2px);border-color:rgba(105,229,255,.45);background:rgba(105,229,255,.09);box-shadow:0 0 22px rgba(105,229,255,.10)}
+.av{background:linear-gradient(145deg,#67e4ff,#8b83ff);border-color:transparent;color:#07111c;font-weight:800;box-shadow:0 5px 22px rgba(105,190,255,.22)}
+.av:hover{background:linear-gradient(145deg,#92efff,#aaa0ff);border-color:transparent}
+.wrap{display:grid;grid-template-columns:248px minmax(0,1fr);gap:26px;max-width:1440px;margin:0 auto;padding:30px clamp(16px,3vw,36px) 56px}
+nav{
+  position:sticky;top:88px;align-self:start;display:flex;flex-direction:column;gap:7px;padding:13px;
+  border:1px solid var(--line);border-radius:22px;background:rgba(12,20,34,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:var(--shadow)
+}
+:root[data-theme="light"] nav{background:rgba(255,255,255,.72)}
+.item{
+  position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:14px;
+  background:transparent;text-align:start;white-space:nowrap;color:var(--mute);font-size:14px;font-weight:600;
+  transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease
+}
+.item:hover{color:var(--ink);background:rgba(255,255,255,.045);transform:translateX(2px)}
+.item.on{
+  color:var(--ink);border-color:rgba(105,229,255,.17);
+  background:linear-gradient(110deg,rgba(60,190,230,.13),rgba(135,116,255,.09));
+  box-shadow:inset 3px 0 0 var(--accent),0 8px 24px rgba(0,0,0,.12)
+}
+.dot{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;box-shadow:0 5px 15px rgba(0,0,0,.18)}
+.pct{margin-inline-start:auto;padding-inline-start:8px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);letter-spacing:.02em}
+main{min-width:0;animation:mainIn .48s cubic-bezier(.2,.75,.25,1) both}
+.card{
+  position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,3vw,30px);margin-bottom:20px;
+  border:1px solid var(--line);border-radius:24px;
+  background:linear-gradient(145deg,rgba(19,30,49,.91),rgba(11,18,31,.86));
+  box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  animation:cardIn .58s cubic-bezier(.2,.75,.25,1) both
+}
+:root[data-theme="light"] .card{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(243,247,253,.91))}
+.card:before{content:"";position:absolute;z-index:-1;top:-110px;right:-90px;width:260px;height:220px;border-radius:50%;background:rgba(72,192,241,.075);filter:blur(54px);pointer-events:none}
+.card:nth-child(2){animation-delay:.08s}
+h2{margin:0;font-size:clamp(19px,2.2vw,23px);font-weight:750;letter-spacing:-.035em;line-height:1.25}
+h3{margin:18px 0 8px;font-size:14px;font-weight:700;letter-spacing:.02em}
+.bat{display:flex;align-items:center;direction:ltr;gap:0;margin:27px 0 30px}
+.shell{
+  position:relative;isolation:isolate;flex:1;max-width:620px;height:82px;padding:6px;overflow:hidden;
+  border:2px solid rgba(163,196,232,.55);border-radius:20px;background:linear-gradient(180deg,#091321,#0c1a2c);
+  box-shadow:inset 0 4px 18px rgba(0,0,0,.55),0 0 0 5px rgba(111,181,227,.045),0 0 28px rgba(75,180,230,.08)
+}
+:root[data-theme="light"] .shell{background:linear-gradient(180deg,#dce8f4,#eef5fc);border-color:rgba(48,94,139,.42)}
+.shell:before{
+  content:"";position:absolute;z-index:3;inset:0;pointer-events:none;opacity:.45;
+  background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),rgba(198,224,255,.20) calc(20% - 1px),rgba(198,224,255,.20) 20%)
+}
+.shell:after{content:"";position:absolute;z-index:4;inset:0;pointer-events:none;border-radius:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -9px 18px rgba(0,0,0,.18)}
+.fill{
+  position:relative;z-index:2;width:0;height:100%;overflow:hidden;border-radius:11px;
+  background:linear-gradient(100deg,#37c8dc 0%,#65e6d0 48%,#9dffca 100%);
+  box-shadow:0 0 18px rgba(72,226,210,.32),inset 0 8px 0 rgba(255,255,255,.2);
+  transition:width 1.05s cubic-bezier(.18,.8,.2,1)
+}
+.fill:after{content:"";position:absolute;top:-30%;left:-40%;width:32%;height:160%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);animation:batteryShine 3.4s ease-in-out infinite}
+.nub{flex:none;width:13px;height:34px;margin-inline-start:5px;border-radius:0 7px 7px 0;background:linear-gradient(180deg,#b2c7dc,#536b87);box-shadow:0 0 16px rgba(105,229,255,.13)}
+.pc{margin-inline-start:18px;font-size:clamp(34px,5vw,48px);font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:var(--ink);text-shadow:0 0 24px rgba(105,229,255,.16)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.st{
+  min-width:0;padding:15px 16px;border:1px solid var(--line);border-radius:17px;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.016));
+  transition:transform .22s ease,border-color .22s ease,background .22s ease
+}
+.st:hover{transform:translateY(-3px);border-color:rgba(105,229,255,.25);background:linear-gradient(145deg,rgba(105,229,255,.075),rgba(155,140,255,.035))}
+.st small{display:block;margin-bottom:6px;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.055em;text-transform:uppercase}
+.st b{display:block;font-size:clamp(17px,2vw,21px);font-weight:750;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bad{color:var(--bad)!important}
+.row{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:19px}
+input,select,textarea{
+  min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:12px;outline:none;
+  background:rgba(5,12,23,.52);color:var(--ink);transition:border-color .2s ease,box-shadow .2s ease,background .2s ease
+}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea{background:rgba(239,245,252,.85)}
+input::placeholder,textarea::placeholder{color:#64748b}
+input:focus,select:focus,textarea:focus{border-color:rgba(105,229,255,.65);box-shadow:0 0 0 3px rgba(105,229,255,.10);background:rgba(10,21,36,.78)}
+input[type=number]{width:135px;font-variant-numeric:tabular-nums}
+.btn{
+  padding:11px 17px;border:1px solid rgba(111,235,255,.25);border-radius:12px;
+  background:linear-gradient(110deg,#58dff0,#93e9d2);color:#07141e;font-weight:800;letter-spacing:.005em;
+  box-shadow:0 7px 22px rgba(66,204,222,.16);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease
+}
+.btn:hover{transform:translateY(-2px);filter:saturate(1.12);box-shadow:0 10px 28px rgba(66,204,222,.25)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.mute{color:var(--mute);font-size:12px;font-weight:550}
+label.mute{display:block;line-height:1.8}
+svg{display:block;width:100%;height:auto;direction:ltr;overflow:visible}
+.ax{fill:var(--mute);font-size:11px;font-family:inherit}.lim{stroke:var(--bad);stroke-dasharray:5 5;opacity:.75}
+.pop{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 76px);inset-inline-end:16px;z-index:30;
+  width:min(370px,calc(100vw - 24px));max-height:min(78vh,700px);overflow:auto;padding:20px;
+  border:1px solid rgba(125,190,226,.23);border-radius:22px;
+  background:rgba(12,21,36,.94);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.5),0 0 35px rgba(73,184,228,.08);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);animation:popIn .24s cubic-bezier(.2,.8,.2,1) both
+}
+:root[data-theme="light"] .pop{background:rgba(255,255,255,.96)}
+.pop .item{width:100%;margin:4px 0}
+.pop .st{margin:14px 0}
+[hidden]{display:none!important}
+.fb{margin-top:12px;padding:12px 0 0;border-top:1px solid var(--line);white-space:pre-wrap}.fb small{display:block;margin-top:5px;color:var(--mute);font-size:11px}
+@keyframes cardIn{from{opacity:0;transform:translateY(13px) scale(.99);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes mainIn{from{opacity:.45;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes batteryShine{0%,48%{left:-42%;opacity:0}60%{opacity:.8}100%{left:125%;opacity:0}}
+@media(max-width:760px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:19px}
+  nav{position:relative;top:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:9px;border-radius:17px;scrollbar-width:thin}
+  .item{flex:none;width:auto;padding:8px 10px}.item:hover{transform:translateY(-1px)}.item.on{box-shadow:inset 0 -2px 0 var(--accent)}
+  .dot{width:30px;height:30px}.pct{padding-inline-start:2px}
+}
+
+.balance-hero{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin:20px 0 14px;padding:18px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(135deg,rgba(71,226,176,.075),rgba(255,255,255,.018))}
+.balance-symbol{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:rgba(71,226,176,.12);border:1px solid rgba(71,226,176,.24);color:var(--ok);font-size:28px;flex:0 0 auto}
+.balance-copy{display:grid;gap:4px;min-width:180px;flex:1}
+.balance-copy small{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--mute);font-weight:800}
+.balance-copy strong{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere}
+.balance-copy span{font-size:12px;color:var(--mute)}
+.balance-caption{font-size:12px;color:var(--mute);margin:5px 0 18px;line-height:1.55}
+.quota-status{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;margin:20px 0;padding:17px;border:1px dashed var(--line);border-radius:18px;background:rgba(255,255,255,.018)}
+.quota-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.045);color:var(--mute);font-size:24px}
+.quota-status strong{display:block;font-size:14px;margin-bottom:4px}
+.quota-status span{font-size:12px;line-height:1.55;color:var(--mute)}
+
+@media(max-width:520px){
+  .top{padding:11px 14px}.logo{font-size:16px}.ib{width:39px;height:39px;border-radius:13px}
+  .wrap{padding:15px 12px 36px;gap:14px}.card{padding:19px;border-radius:20px;margin-bottom:14px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.st{padding:12px;border-radius:14px}
+  .bat{margin:23px 0 25px}.shell{height:64px;border-radius:16px;padding:5px}.pc{margin-inline-start:12px;font-size:34px}.nub{height:28px;width:10px}
+  .row{gap:8px}.row input[type=number]{width:110px}.btn{padding:10px 13px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* AI Battery — refined futuristic interface */
+.top{padding:16px clamp(16px,3vw,38px);}
+.logo{font-size:19px;letter-spacing:-.06em}
+.logo:first-letter{display:inline-block}
+.wrap{gap:22px}
+nav{padding:15px;background:linear-gradient(160deg,rgba(17,28,47,.86),rgba(8,15,27,.7));border-radius:25px}
+.item{padding:10px 11px;border-radius:15px}
+.item.on{background:linear-gradient(105deg,rgba(69,221,227,.14),rgba(137,112,255,.10));border-color:rgba(106,229,255,.22)}
+.card{border-radius:28px;border-color:rgba(132,180,225,.18);background:linear-gradient(145deg,rgba(19,31,51,.94),rgba(8,16,29,.91));}
+.card:before{background:rgba(86,213,255,.11);filter:blur(60px)}
+.shell{height:98px;border-radius:24px;border-color:rgba(160,202,238,.45);background:linear-gradient(180deg,#07101d,#0b1c2d);}
+.fill{background:linear-gradient(100deg,#19b88a,#51e5ad 55%,#b1ffd6);box-shadow:0 0 28px rgba(72,226,170,.42),inset 0 8px 0 rgba(255,255,255,.18)}
+.fill:after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent)}
+.pc{text-shadow:0 0 30px rgba(105,229,255,.24)}
+.st{border-color:rgba(137,180,220,.14);background:linear-gradient(150deg,rgba(255,255,255,.055),rgba(255,255,255,.018));}
+.btn{background:linear-gradient(110deg,#64e6cb,#8be6f9);}
+.pop{border-radius:24px}
+main{animation:mainIn .35s cubic-bezier(.2,.75,.25,1) both}
+.item, .st, .btn, .ib{will-change:transform}
+@media(max-width:760px){nav{background:linear-gradient(160deg,rgba(17,28,47,.9),rgba(8,15,27,.82));}}
+@media(max-width:520px){.shell{height:70px}.card{border-radius:23px}}
+
+
+/* Secure sign-in experience */
+.auth-screen{min-height:100svh;display:grid;place-items:center;padding:24px 16px;position:relative;isolation:isolate}
+.auth-screen:before{content:"";position:absolute;inset:8% 12%;z-index:-1;border-radius:50%;background:radial-gradient(circle,rgba(64,207,211,.16),rgba(118,102,238,.08) 42%,transparent 70%);filter:blur(35px)}
+.auth-card{width:min(100%,460px);padding:clamp(24px,5vw,38px);border:1px solid rgba(130,190,226,.2);border-radius:30px;background:linear-gradient(145deg,rgba(19,31,51,.96),rgba(8,16,29,.94));box-shadow:0 30px 100px rgba(0,0,0,.42),0 0 48px rgba(76,193,220,.08);backdrop-filter:blur(24px);animation:cardIn .55s cubic-bezier(.2,.75,.25,1) both}
+.auth-mark{width:58px;height:58px;display:grid;place-items:center;border-radius:19px;margin-bottom:22px;background:linear-gradient(145deg,rgba(78,224,202,.18),rgba(114,139,255,.16));border:1px solid rgba(109,227,229,.3);font-size:28px;box-shadow:0 0 34px rgba(76,221,209,.12)}
+.auth-card h1{margin:0 0 8px;font-size:clamp(26px,5vw,32px);letter-spacing:-.055em;line-height:1.12}
+.auth-card p{margin:0 0 22px;color:var(--mute);font-size:14px}
+.auth-form{display:grid;gap:13px}
+.auth-form label{display:grid;gap:7px;color:var(--mute);font-size:12px;font-weight:700}
+.auth-form input{width:100%;height:48px}
+.auth-form .btn{width:100%;height:48px;margin-top:5px}
+.auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
+.auth-link{border:0;background:transparent;color:#79dfee;padding:5px 0;font-size:13px;font-weight:650;text-align:start}
+.auth-link:hover{color:#b4fff0;text-decoration:underline}
+.auth-message{min-height:20px;margin-top:14px;color:var(--ok);font-size:13px;line-height:1.5}
+.auth-message.error{color:var(--bad)}
+.auth-config{margin-top:16px;padding:12px;border:1px solid rgba(255,195,110,.28);border-radius:13px;background:rgba(255,195,110,.07);color:var(--warn);font-size:12px;line-height:1.55}
+.account-email{overflow-wrap:anywhere;padding:9px 0 14px;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.btn-secondary{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);box-shadow:none}
+@media(max-width:520px){.auth-card{border-radius:24px}.auth-screen{padding:14px}}
+
+
+.provider-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;color:var(--mute);font-size:12px}
+.provider-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035);font-size:11px;font-weight:700;color:var(--mute)}
+.provider-pill.ok{border-color:rgba(71,226,176,.28);color:var(--ok);background:rgba(71,226,176,.07)}
+.provider-pill.warn{border-color:rgba(255,195,110,.28);color:var(--warn);background:rgba(255,195,110,.07)}
+.provider-pill.bad{border-color:rgba(255,113,142,.28);color:var(--bad);background:rgba(255,113,142,.07)}
+.provider-note{margin-top:14px;padding:14px 15px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);color:var(--mute);font-size:13px;line-height:1.65}
+.provider-connect{display:grid;gap:10px;max-width:620px;margin-top:18px}
+.provider-connect label{display:grid;gap:7px;color:var(--mute);font-size:12px;font-weight:700}
+.provider-connect input{width:100%;height:46px}
+.provider-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.provider-chart{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.provider-chart h3{margin:0 0 8px}
+.provider-empty{padding:22px 16px;text-align:center;border:1px dashed var(--line);border-radius:17px;color:var(--mute);font-size:13px}
+.battery-caption{font-size:12px;color:var(--mute);margin-top:-18px;margin-bottom:22px}
+.provider-help{font-size:12px;color:var(--mute);line-height:1.55;margin-top:8px}
+@media(max-width:520px){.provider-connect .btn{width:100%}.provider-actions .btn{flex:1}}
+
+</style>
+</head>
+<body>
+<section id="auth-root" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-mark" aria-hidden="true">🔋</div>
+    <div class="mute" style="letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px">Personal AI quota and API monitor</div>
+    <div id="auth-content"></div>
+    <div id="auth-message" class="auth-message" role="status" aria-live="polite"></div>
+    <div id="auth-config-note" class="auth-config" hidden></div>
+  </div>
+</section>
+<div id="app-root" hidden>
+<header class="top">
+  <span class="logo">🔋 AI Battery</span>
+  <button class="ib" data-act="set" aria-label="Settings">⚙️</button>
+  <button class="ib av" id="accb" data-act="acc" aria-label="Account"></button>
+</header>
+<div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
+<aside class="pop" id="pop" hidden></aside>
+</div>
+<script src="/config.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MS=864e5;
+
+/* ---------- User-scoped cloud data (Supabase + local cache) ---------- */
+let storageScope='ai-battery:guest:', cloudReady=false, cloudSaveTimer=null, currentUser=null, supabase=null, mountedUserId=null;
+const mem=new Map();
+function scopedKey(key){return storageScope+key}
+function cloudSnapshot(){
+  const result={};
+  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith(storageScope))result[key.slice(storageScope.length)]=JSON.parse(localStorage.getItem(key));}}
+  catch(error){console.warn('Local cache read failed:',error)}
+  return result;
+}
+function scheduleCloudSave(){
+  if(!cloudReady||!supabase||!currentUser)return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(async()=>{
+    const {error}=await supabase.from('user_app_data').upsert({user_id:currentUser.id,data:cloudSnapshot(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(error)console.error('Cloud save failed:',error.message);
+  },650);
+}
+const db={
+  get(key,fallback){try{const raw=localStorage.getItem(scopedKey(key));if(raw!==null)return JSON.parse(raw)}catch(error){}return mem.has(key)?mem.get(key):fallback},
+  set(key,value){mem.set(key,value);try{localStorage.setItem(scopedKey(key),JSON.stringify(value))}catch(error){console.warn('Local cache write failed:',error)}scheduleCloudSave()}
+};
+async function loadCloudData(user){
+  storageScope='ai-battery:user:'+user.id+':';mem.clear();cloudReady=false;
+  const {data:row,error}=await supabase.from('user_app_data').select('data').eq('user_id',user.id).maybeSingle();
+  if(error)throw new Error('Не удалось загрузить данные: '+error.message);
+  const saved=row?.data&&typeof row.data==='object'?row.data:{};
+  try{
+    for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith(storageScope))localStorage.removeItem(key);}
+    for(const [key,value] of Object.entries(saved))localStorage.setItem(scopedKey(key),JSON.stringify(value));
+  }catch(error){console.warn('Could not restore local cache:',error)}
+  let existing=db.get('accounts',null);
+  if(!Array.isArray(existing)||!existing.length){
+    const profile={id:'profile-'+Date.now(),name:'My workspace',created:Date.now()};
+    db.set('accounts',[profile]);db.set('data:'+profile.id,{});db.set('me',profile.id);
+    existing=[profile];
+  }
+  for(const profile of existing){
+    const profileData=db.get('data:'+profile.id,{});
+    if(profileData&&typeof profileData==='object'&&(profileData.plans||profileData.log)){delete profileData.plans;delete profileData.log;db.set('data:'+profile.id,profileData);}
+  }
+  cloudReady=billingLoaded&&!locked();
+  if(cloudReady)scheduleCloudSave();
+}
+
+/* ---------- AI catalog (the owner's admin panel will manage this list) ---------- */
+const CATALOG=[
+  {id:'claude',name:'Claude',c:'#d97757',kind:'consumer',note:'This build does not connect to Claude personal-plan quotas. Claude Console organization API reports are a different data scope from a claude.ai subscription.'},
+  {id:'chatgpt',name:'ChatGPT',c:'#10a37f',kind:'consumer',note:'This build does not have a verified integration for a personal ChatGPT plan quota. OpenAI API usage data is separate from ChatGPT subscription usage.'},
+  {id:'gemini',name:'Gemini',c:'#4285f4',kind:'consumer',note:'Gemini app-plan limits and Gemini Developer API quotas are different products. This build does not connect to personal Gemini app-plan quotas.'},
+  {id:'deepseek',name:'DeepSeek',c:'#4d6bfe',kind:'api_balance',note:'DeepSeek provides an official API balance endpoint. It reports available API credit, not a percentage of the DeepSeek Chat website’s message quota.'},
+  {id:'alice',name:'Alice',c:'#8b5cf6',kind:'consumer',note:'A verified connector for personal Alice plan limits has not been implemented in this build.'},
+  {id:'perplexity',name:'Perplexity',c:'#20808d',kind:'consumer',note:'A verified connector for personal Perplexity plan limits has not been implemented in this build.'},
+  {id:'kling',name:'Kling',c:'#ec4899',kind:'consumer',note:'A verified connector for personal Kling plan limits has not been implemented in this build.'},
+  {id:'kimi',name:'Kimi',c:'#0ea5e9',kind:'consumer',note:'A verified connector for personal Kimi plan limits has not been implemented in this build.'}
+];
+
+/* ---------- i18n: 10 languages, strings in the order of K ---------- */
+const K='left spent refill runout d fee limit add chart lang fb send fbnote accs new shop sub trial over'.split(' ');
+const L={
+en:'Left|Spent|Refills in|Empty in (at this pace)|d|Subscription / month|Monthly limit|Add spending|Spending this month|Language|Feedback|Send|Only you and the site owner can see your messages.|Profiles|Add profile|Plans|Subscribe|First 7 days free, then $3 / month|Your free week is over. Subscribe to keep tracking.',
+ru:'Осталось|Потрачено|Пополнится через|Разрядится через (при таком темпе)|дн.|Подписка / месяц|Лимит на месяц|Добавить расход|Расходы за месяц|Язык|Отзыв|Отправить|Ваши сообщения видны только вам и владельцу сайта.|Профили|Добавить профиль|Тарифы|Оформить подписку|Первые 7 дней бесплатно, затем $3 / мес.|Бесплатная неделя закончилась. Оформите подписку, чтобы продолжить.',
+uz:'Qoldi|Sarflandi|Toʻlishiga|Shu tezlikda tugashiga|kun|Obuna / oy|Oylik limit|Xarajat qoʻshish|Oylik xarajatlar|Til|Fikr-mulohaza|Yuborish|Xabarlaringizni faqat siz va sayt egasi koʻra oladi.|Profillar|Profil qoʻshish|Tariflar|Obuna boʻlish|Dastlabki 7 kun bepul, keyin $3 / oy|Bepul hafta tugadi. Davom etish uchun obuna boʻling.',
+es:'Restante|Gastado|Se recarga en|Se agota en (a este ritmo)|d|Suscripción / mes|Límite mensual|Añadir gasto|Gasto del mes|Idioma|Comentarios|Enviar|Solo tú y el propietario del sitio pueden ver tus mensajes.|Perfiles|Añadir perfil|Planes|Suscribirse|Primeros 7 días gratis, luego $3 / mes|Tu semana gratis ha terminado. Suscríbete para seguir.',
+fr:'Restant|Dépensé|Recharge dans|Vide dans (à ce rythme)|j|Abonnement / mois|Limite mensuelle|Ajouter une dépense|Dépenses du mois|Langue|Avis|Envoyer|Seuls vous et le propriétaire du site voyez vos messages.|Profils|Ajouter un profil|Offres|S’abonner|7 premiers jours gratuits, puis 3 $ / mois|Votre semaine gratuite est terminée. Abonnez-vous pour continuer.',
+de:'Übrig|Ausgegeben|Aufladung in|Leer in (bei diesem Tempo)|T|Abo / Monat|Monatslimit|Ausgabe hinzufügen|Ausgaben im Monat|Sprache|Feedback|Senden|Deine Nachrichten sehen nur du und der Websitebetreiber.|Profile|Profil hinzufügen|Tarife|Abonnieren|Die ersten 7 Tage kostenlos, danach 3 $ / Monat|Deine kostenlose Woche ist vorbei. Abonniere, um weiterzumachen.',
+zh:'剩余|已花费|充满还需|按此速度耗尽还需|天|订阅 / 月|每月上限|添加支出|本月支出|语言|反馈|发送|只有你和网站所有者能看到你的留言。|配置文件|添加配置|套餐|订阅|前 7 天免费，之后 $3 / 月|免费一周已结束。订阅即可继续使用。',
+pt:'Restante|Gasto|Recarrega em|Esgota em (neste ritmo)|d|Assinatura / mês|Limite mensal|Adicionar gasto|Gastos do mês|Idioma|Feedback|Enviar|Só você e o dono do site podem ver suas mensagens.|Perfis|Adicionar perfil|Planos|Assinar|Primeiros 7 dias grátis, depois $3 / mês|Sua semana grátis acabou. Assine para continuar.',
+tr:'Kalan|Harcanan|Dolmasına|Bu hızla bitmesine|gün|Abonelik / ay|Aylık limit|Harcama ekle|Bu ayki harcamalar|Dil|Geri bildirim|Gönder|Mesajlarınızı yalnızca siz ve site sahibi görebilir.|Profiller|Profil ekle|Planlar|Abone ol|İlk 7 gün ücretsiz, sonra $3 / ay|Ücretsiz haftanız sona erdi. Devam etmek için abone olun.',
+ar:'المتبقي|المنفق|إعادة الشحن خلال|تنفد خلال (بهذا المعدل)|يوم|الاشتراك / شهر|الحد الشهري|إضافة مصروف|الإنفاق هذا الشهر|اللغة|ملاحظات|إرسال|لا يرى رسائلك سواك ومالك الموقع.|الملفات الشخصية|إضافة ملف شخصي|الباقات|اشترك|أول 7 أيام مجانًا، ثم $3 / شهر|انتهى أسبوعك المجاني. اشترك للمتابعة.'
+};
+const NAMES={en:'English',ru:'Русский',uz:'Oʻzbekcha',es:'Español',fr:'Français',de:'Deutsch',zh:'中文',pt:'Português',tr:'Türkçe',ar:'العربية'};
+let lang=db.get('lang',null)||(navigator.language||'en').slice(0,2);
+if(!L[lang])lang='en';
+const t=k=>{const i=K.indexOf(k);return L[lang].split('|')[i]||L.en.split('|')[i]};
+const money=v=>new Intl.NumberFormat(lang,{style:'currency',currency:'USD'}).format(v);
+const applyLang=()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr'};
+
+/* ---------- Provider monitoring (only verified provider data becomes a metric) ---------- */
+const PROVIDER_COPY={
+  en:{connected:'Connected',notConnected:'Not connected',unsupported:'Personal-plan quota unavailable',apiBalance:'API credit balance',available:'API requests available',insufficient:'Balance is insufficient for API requests',invalidKey:'API key was rejected',refresh:'Refresh now',disconnect:'Disconnect',connect:'Connect DeepSeek API',keyLabel:'DeepSeek API key',keyHelp:'Paste an API key created in your DeepSeek API account. This is not your DeepSeek website password. The key is encrypted on the server and is never sent back to the browser.',checked:'Last checked',history:'API balance history',noHistory:'No balance history yet. Connect the API account and refresh it to begin collecting snapshots.',notAQuota:'This endpoint returns an API credit balance and whether the balance is sufficient for API calls. It does not return a quota maximum or remaining-message count, so AI Battery does not convert it into a battery percentage.',noConsumer:'AI Battery cannot currently read this service’s personal subscription quota through a verified, supported interface. It shows unavailable rather than inventing a percentage.',notVerified:'No verified quota connection',orgApi:'Developer or organization usage reports are separate from the personal subscription quota in the consumer app.',badKey:'The provider rejected this API key. Check the key in the provider dashboard.',needsSetup:'Secure provider-key storage is not configured on the server. The site administrator must set PROVIDER_ENCRYPTION_KEY.',refreshError:'Could not refresh provider data. Try again later.',connectSuccess:'DeepSeek API account connected.',disconnectSuccess:'Connection removed.',noPercent:'No percentage is available for this balance.'},
+  ru:{connected:'Подключено',notConnected:'Не подключено',unsupported:'Лимит личной подписки недоступен',apiBalance:'Баланс средств API',available:'API-запросы доступны',insufficient:'Недостаточно средств для API-запросов',invalidKey:'API-ключ отклонён',refresh:'Обновить',disconnect:'Отключить',connect:'Подключить DeepSeek API',keyLabel:'API-ключ DeepSeek',keyHelp:'Вставьте API-ключ из аккаунта DeepSeek API. Это не пароль от сайта DeepSeek. Ключ шифруется на сервере и никогда не возвращается в браузер.',checked:'Последняя проверка',history:'История баланса API',noHistory:'Истории пока нет. Подключите API-аккаунт и обновите данные, чтобы начать собирать показатели.',notAQuota:'Этот интерфейс возвращает денежный баланс API и сообщает, достаточно ли средств для запросов. Он не возвращает максимальный лимит или число оставшихся сообщений, поэтому AI Battery не превращает баланс в процент батареи.',noConsumer:'AI Battery пока не может получить лимит личной подписки этого сервиса через проверенный поддерживаемый интерфейс. Вместо выдуманного процента показывается отсутствие данных.',notVerified:'Нет подтверждённого подключения лимита',orgApi:'Отчёты разработчика или организации относятся к API и не равны лимиту личной подписки в пользовательском приложении.',badKey:'Сервис не принял API-ключ. Проверьте ключ в панели провайдера.',needsSetup:'На сервере не настроено безопасное хранилище ключей. Администратору нужно добавить PROVIDER_ENCRYPTION_KEY.',refreshError:'Не удалось обновить данные сервиса. Попробуйте позже.',connectSuccess:'Аккаунт DeepSeek API подключён.',disconnectSuccess:'Подключение удалено.',noPercent:'Для этого баланса нельзя достоверно рассчитать процент.'},
+  uz:{connected:'Ulangan',notConnected:'Ulanmagan',unsupported:'Shaxsiy obuna limiti mavjud emas',apiBalance:'API mablagʻ balansi',available:'API soʻrovlari mavjud',insufficient:'API soʻrovlari uchun mablagʻ yetarli emas',invalidKey:'API kaliti rad etildi',refresh:'Yangilash',disconnect:'Uzish',connect:'DeepSeek APIʼni ulash',keyLabel:'DeepSeek API kaliti',keyHelp:'DeepSeek API hisobingizdan olingan API kalitini kiriting. Bu DeepSeek saytining paroli emas. Kalit serverda shifrlanadi va brauzerga qaytarilmaydi.',checked:'Oxirgi tekshiruv',history:'API balansi tarixi',noHistory:'Hozircha tarix yoʻq. API hisobini ulang va yangilang.',notAQuota:'Bu interfeys API mablagʻ balansini va soʻrovlar uchun yetarliligini qaytaradi. U maksimal limit yoki qolgan xabarlar sonini bermaydi, shuning uchun AI Battery balansni batareya foiziga aylantirmaydi.',noConsumer:'AI Battery hozircha ushbu xizmatning shaxsiy obuna limitini tasdiqlangan rasmiy interfeys orqali ololmaydi. Soxta foiz oʻrniga maʼlumot mavjud emas deb koʻrsatiladi.',notVerified:'Tasdiqlangan limit ulanishi yoʻq',orgApi:'Dasturchi yoki tashkilot API hisobotlari foydalanuvchi ilovasidagi shaxsiy obuna limitidan farq qiladi.',badKey:'Provayder API kalitini qabul qilmadi. Kalitni tekshiring.',needsSetup:'Serverda kalitlarni xavfsiz saqlash sozlanmagan. Administrator PROVIDER_ENCRYPTION_KEY qoʻshishi kerak.',refreshError:'Xizmat maʼlumotlarini yangilab boʻlmadi.',connectSuccess:'DeepSeek API hisobi ulandi.',disconnectSuccess:'Ulanish uzildi.',noPercent:'Bu balans uchun foizni ishonchli hisoblab boʻlmaydi.'}
+};
+const pc=k=>(PROVIDER_COPY[lang]||PROVIDER_COPY.en)[k]||PROVIDER_COPY.en[k]||k;
+const PROVIDER_NOTES={
+  ru:{
+    claude:'В этой версии нет подключения к личному лимиту Claude. Отчёты Claude Console для API-организаций относятся к другому типу аккаунта и не заменяют остаток подписки claude.ai.',
+    chatgpt:'В этой версии нет проверенной интеграции для чтения лимита личного тарифа ChatGPT. Данные об использовании OpenAI API относятся к отдельному продукту.',
+    gemini:'Лимиты приложения Gemini и квоты Gemini Developer API — разные продукты. В этой версии личная подписка Gemini не подключается.',
+    deepseek:'Официальный API DeepSeek возвращает денежный баланс API-аккаунта. Это не процент сообщений, оставшихся в веб-версии DeepSeek Chat.',
+    alice:'Проверенный коннектор для личного лимита Алисы ещё не реализован в этой версии.',
+    perplexity:'Проверенный коннектор для личного лимита Perplexity ещё не реализован в этой версии.',
+    kling:'Проверенный коннектор для личного лимита Kling ещё не реализован в этой версии.',
+    kimi:'Проверенный коннектор для личного лимита Kimi ещё не реализован в этой версии.'
+  },
+  uz:{
+    claude:'Bu versiyada Claude shaxsiy limiti ulanmagan. Claude Console tashkilotlarining API hisobotlari claude.ai shaxsiy obunasidan farq qiladi.',
+    chatgpt:'Bu versiyada ChatGPT shaxsiy tarif limiti uchun tasdiqlangan integratsiya yoʻq. OpenAI API foydalanish maʼlumotlari alohida mahsulotga tegishli.',
+    gemini:'Gemini ilovasi limitlari va Gemini Developer API kvotalari boshqa-boshqa mahsulotlardir. Bu versiyada Gemini shaxsiy obunasi ulanmagan.',
+    deepseek:'DeepSeek rasmiy API hisobdagi mablagʻ balansini qaytaradi. Bu DeepSeek Chat veb-saytidagi xabarlar foizi emas.',
+    alice:'Alice shaxsiy limiti uchun tasdiqlangan ulanish bu versiyada hali amalga oshirilmagan.',
+    perplexity:'Perplexity shaxsiy limiti uchun tasdiqlangan ulanish bu versiyada hali amalga oshirilmagan.',
+    kling:'Kling shaxsiy limiti uchun tasdiqlangan ulanish bu versiyada hali amalga oshirilmagan.',
+    kimi:'Kimi shaxsiy limiti uchun tasdiqlangan ulanish bu versiyada hali amalga oshirilmagan.'
+  }
+};
+const providerNote=p=>(PROVIDER_NOTES[lang]||{})[p.id]||p.note;
+const providerChecked=(d,m)=>d.lastCheckedAt?new Date(d.lastCheckedAt).toLocaleString(lang):m?.checkedAt?new Date(m.checkedAt).toLocaleString(lang):'—';
+let providerData={};
+async function providerRequest(path,method='GET',body){
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session)throw new Error('unauthorized');
+  const response=await fetch(path,{method,headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok){const error=new Error(result.error||'provider_request_failed');error.code=result.error;throw error;}
+  return result;
+}
+async function loadProviderData(refresh=false){
+  try{
+    if(refresh)await providerRequest('/api/providers/sync','POST',{});
+    const result=await providerRequest('/api/providers');
+    providerData=Object.fromEntries((result.providers||[]).map(x=>[x.id,x]));
+    if(me)render();
+    return true;
+  }catch(error){console.error('Provider data:',error);return false;}
+}
+function providerHistoryChart(history,currency){
+  const rows=(history||[]).filter(x=>Number.isFinite(Number(x.amount))&&x.currency===currency).slice(-20);
+  if(rows.length<2)return `<div class="provider-empty">${pc('noHistory')}</div>`;
+  const W=640,H=190,l=46,r=12,tp=14,b=30,values=rows.map(x=>Number(x.amount));
+  const min=Math.min(...values),max=Math.max(...values),span=Math.max(max-min,0.0001);
+  const X=i=>l+i/(rows.length-1)*(W-l-r),Y=v=>H-b-(v-min)/span*(H-tp-b);
+  const points=values.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${pc('history')}"><line x1="${l}" x2="${W-r}" y1="${H-b}" y2="${H-b}" stroke="currentColor" opacity=".16"/><polyline points="${points}" fill="none" stroke="#52dfb6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${values.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="#52dfb6"/>`).join('')}<text class="ax" x="${l-8}" y="${Y(max)+4}" text-anchor="end">${max.toFixed(2)}</text><text class="ax" x="${l-8}" y="${Y(min)+4}" text-anchor="end">${min.toFixed(2)}</text><text class="ax" x="${l}" y="${H-8}">${new Date(rows[0].checkedAt).toLocaleDateString(lang)}</text><text class="ax" x="${W-r}" y="${H-8}" text-anchor="end">${new Date(rows[rows.length-1].checkedAt).toLocaleDateString(lang)}</text></svg>`;
+}
+/* ---------- State ---------- */
+const nav=$('nav'),main=$('main'),pop=$('pop');
+let cur='claude',popK=null,me,fbs=[],accounts=[];
+let view='site';
+const DAY=864e5;
+let TRIAL=null,SUB={active:false},billingLoaded=false,billingError='';
+const trialLeft=()=>TRIAL?Math.max(0,Math.ceil((TRIAL+7*DAY-Date.now())/DAY)):7;
+const locked=()=>!billingLoaded||(!SUB.active&&trialLeft()===0);
+
+/* ---------- Views ---------- */
+function renderNav(){
+  nav.innerHTML='<div class="mute" style="padding:7px 10px 5px;font-size:10px;letter-spacing:.12em;text-transform:uppercase">AI services</div>'+CATALOG.map(p=>{const d=providerData[p.id]||{},tag=d.connected?'✓':(d.status==='invalid'?'!':(d.integrationAvailable?'API':'—'));return `<button class="item${p.id===cur&&view==='site'?' on':''}" data-id="${esc(p.id)}"><span class="dot" style="background:${esc(p.c)}">${esc(p.name[0])}</span>${esc(p.name)}<span class="pct">${tag}</span></button>`}).join('')+`<button class="item${view==='plans'?' on':''}" data-act="shop">🛒 ${t('shop')}</button>`;
+}
+function renderMain(){
+  const p=CATALOG.find(x=>x.id===cur)||CATALOG[0];cur=p.id;
+  const d=providerData[p.id]||{},m=d.metric||null;
+  if(p.kind==='api_balance'){
+    const connected=!!d.connected&&d.status==='connected';
+    const invalid=d.status==='invalid';
+    const available=!!m?.isAvailable;
+    const balances=connected&&Array.isArray(m?.balances)?m.balances:[];
+    const balanceText=balances.length
+      ? balances.map(x=>`${Number(x.amount).toFixed(2)} ${esc(x.currency||'')}`).join(' · ')
+      : '—';
+    const state=connected?(available?pc('available'):pc('insufficient')):(invalid?pc('invalidKey'):pc('notConnected'));
+    const pill=connected?(available?'ok':'warn'):(invalid?'bad':'warn');
+    const checked=providerChecked(d,m);
+    const chartCurrency=balances[0]?.currency||(d.history||[])[0]?.currency;
+    const chart=connected&&chartCurrency?providerHistoryChart(d.history,chartCurrency):`<div class="provider-empty">${esc(pc('noHistory'))}</div>`;
+    main.innerHTML=`<section class="card"><div class="mute" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px">${esc(lang==='ru'?'Подключение к API разработчика':lang==='uz'?'Dasturchi API ulanishi':'Developer API connection')}</div><h2>${esc(p.name)}</h2><div class="provider-meta"><span class="provider-pill ${pill}">${esc(state)}</span><span class="provider-pill">DeepSeek API · official balance endpoint</span></div>
+<div class="balance-hero"><div class="balance-symbol">◈</div><div class="balance-copy"><small>${esc(pc('apiBalance'))}</small><strong>${balanceText}</strong><span>${connected?esc(pc('noPercent')):esc(pc('notVerified'))}</span></div></div>
+<div class="stats"><div class="st"><small>${esc(pc('apiBalance'))}</small><b>${balanceText}</b></div><div class="st"><small>${esc(lang==='ru'?'Доступность запросов':lang==='uz'?'Soʻrovlar mavjudligi':'Request availability')}</small><b>${connected?(available?esc(lang==='ru'?'Доступны':lang==='uz'?'Mavjud':'Available'):esc(lang==='ru'?'Недостаточно средств':lang==='uz'?'Mablagʻ yetarli emas':'Insufficient balance')):esc(invalid?pc('invalidKey'):pc('notConnected'))}</b></div><div class="st"><small>${esc(pc('checked'))}</small><b style="font-size:13px">${esc(checked)}</b></div></div>
+<div class="provider-note">${esc(pc('notAQuota'))}</div>
+${connected?`<div class="provider-actions"><button class="btn" data-act="syncProviders">${esc(pc('refresh'))}</button><button class="btn btn-secondary" data-act="disconnectProvider" data-provider="deepseek">${esc(pc('disconnect'))}</button></div>`:`<form class="provider-connect" id="deepseek-connect"><label>${esc(pc('keyLabel'))}<input id="deepseek-key" type="password" autocomplete="off" spellcheck="false" required maxlength="300" placeholder="sk-…"></label><div class="provider-help">${esc(pc('keyHelp'))}</div><button class="btn" type="submit">${esc(pc('connect'))}</button></form>`}
+<div id="provider-message" class="provider-help" role="status"></div>
+<div class="provider-chart"><h3>${esc(pc('history'))}</h3>${chart}</div></section>`;
+    return;
+  }
+
+  main.innerHTML=`<section class="card"><div class="mute" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px">${esc(lang==='ru'?'Интеграция сервиса':lang==='uz'?'Xizmat integratsiyasi':'Provider integration')}</div><h2>${esc(p.name)}</h2><div class="provider-meta"><span class="provider-pill warn">${esc(pc('unsupported'))}</span><span class="provider-pill">${esc(pc('notVerified'))}</span></div>
+<div class="quota-status"><div class="quota-mark">⌁</div><div><strong>— %</strong><span>${esc(lang==='ru'?'Нет подтверждённых данных об остатке личного лимита.':lang==='uz'?'Shaxsiy limit qoldigʻi haqida tasdiqlangan maʼlumot yoʻq.':'No verified personal-plan quota data is available.')}</span></div></div>
+<div class="provider-note">${esc(providerNote(p))}<br><br>${esc(pc('noConsumer'))}${p.id==='claude'||p.id==='chatgpt'||p.id==='gemini'?`<br><br>${esc(pc('orgApi'))}`:''}</div>
+<div class="provider-help">${esc(lang==='ru'?'Подключение появится после проверки официального интерфейса именно для этого типа лимита. AI Battery не запрашивает пароль от этого сервиса и не открывает его закрытые страницы.':lang==='uz'?'Ushbu turdagi limit uchun rasmiy interfeys tekshirilgandan keyin ulash imkoniyati qoʻshiladi. AI Battery bu xizmat parolini soʻramaydi va yopiq sahifalarini ochmaydi.':'A connector will be added only after an official interface for this exact quota is verified. AI Battery will not ask for this service password or access private account pages.')}</div></section>`;
+}
+
+function accHTML(){
+  const connectedCount=CATALOG.filter(p=>providerData[p.id]?.connected).length;
+  return `<b>${ax('signedIn')}</b><div class="account-email">${esc(currentUser?.email||'')}</div>
+<div class="st" style="margin:12px 0"><small>Connected AI services</small><b>${connectedCount} / ${CATALOG.length}</b></div>
+<div class="mute">${t('accs')}</div>
+${accounts.map(a=>`<button class="item${a.id===me.id?' on':''}" data-sw="${esc(a.id)}"><span class="dot" style="background:var(--accent)">${esc((a.name||'?')[0].toUpperCase())}</span>${esc(a.name)}</button>`).join('')}
+<div class="row"><input id="ae" type="text" maxlength="32" placeholder="${ax('workspace')}"><button class="btn" data-act="add">${t('new')}</button></div>
+<div class="row"><button class="btn btn-secondary" data-act="logout" style="width:100%">${ax('logout')}</button></div>`;
+}
+function setHTML(){ /* a user only ever sees their own feedback */
+  const mine=fbs.filter(f=>f.acc===me.id).slice(-5).reverse();
+  return `<label class="mute">${t('lang')}<br><select id="lg">${Object.keys(NAMES).map(k=>`<option value="${k}"${k===lang?' selected':''}>${NAMES[k]}</option>`).join('')}</select></label>
+<h3>${t('fb')}</h3><textarea id="fbt" rows="3" maxlength="1000" style="width:100%"></textarea>
+<div class="mute">${t('fbnote')}</div><div class="row"><button class="btn" data-act="send">${t('send')}</button></div>
+${mine.map(f=>`<div class="fb">${esc(f.text)}<small>${new Date(f.t).toLocaleString(lang)}</small></div>`).join('')}`;
+}
+function drawPop(){pop.hidden=!popK;if(popK)pop.innerHTML=popK==='acc'?accHTML():setHTML()}
+function render(){$('accb').textContent=me.name[0].toUpperCase();renderNav();view==='plans'||locked()?drawPlans():renderMain()}
+
+/* ---------- Actions ---------- */
+function switchTo(id){
+  const a=accounts.find(x=>x.id===id)||accounts[0];if(!a)return;
+  me={...a,data:db.get('data:'+a.id,{})};db.set('me',a.id);render();drawPop();
+}
+function addAcc(){
+  const name=$('ae').value.trim();if(!name)return;
+  const a={id:'profile-'+Date.now(),name:name.slice(0,32),created:Date.now()};
+  accounts.push(a);db.set('accounts',accounts);db.set('data:'+a.id,{});switchTo(a.id);
+}
+async function connectDeepSeek(event){
+  event?.preventDefault();const input=$('deepseek-key'),button=$('deepseek-connect')?.querySelector('button');
+  const key=input?.value.trim();if(!key)return;
+  if(button){button.disabled=true;button.textContent='Verifying API key…';}
+  const note=$('provider-message');if(note)note.textContent='';
+  try{
+    await providerRequest('/api/providers/connect','POST',{provider:'deepseek',apiKey:key});
+    await loadProviderData(false);if($('provider-message'))$('provider-message').textContent=pc('connectSuccess');
+  }catch(error){
+    const msg=error.code==='invalid_provider_key'?pc('badKey'):error.code==='provider_secret_storage_not_configured'?pc('needsSetup'):pc('refreshError');
+    if($('provider-message'))$('provider-message').textContent=msg;
+  }finally{if(button){button.disabled=false;button.textContent=pc('connect');}if(input)input.value='';}
+}
+async function disconnectProvider(){
+  try{await providerRequest('/api/providers/disconnect','POST',{provider:'deepseek'});await loadProviderData(false);if($('provider-message'))$('provider-message').textContent=pc('disconnectSuccess');}
+  catch(error){console.error(error);if($('provider-message'))$('provider-message').textContent=pc('refreshError');}
+}
+async function refreshProviders(){
+  const note=$('provider-message');if(note)note.textContent='Checking provider…';
+  const ok=await loadProviderData(true);if(!ok&&$('provider-message'))$('provider-message').textContent=pc('refreshError');
+}
+$('main').addEventListener('submit',event=>{if(event.target.id==='deepseek-connect')connectDeepSeek(event);});
+
+async function sendFb(){
+  const s=$('fbt').value.trim();if(!s)return;
+  const {data:{session}}=await supabase.auth.getSession();
+  const response=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session?.access_token||''}`},body:JSON.stringify({text:s,lang})});
+  if(!response.ok){$('fbt').focus();return;}
+  fbs.push({id:Date.now(),acc:me.id,text:s,t:Date.now()});db.set('feedback',fbs);drawPop();
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-id],[data-act],[data-sw]'),a=el&&el.dataset;
+  if(!el){if(!e.target.closest('#pop')&&popK){popK=null;drawPop()}return}
+  if(a.id){cur=a.id;view='site';popK=null;drawPop();render();return}
+  if(a.sw){switchTo(a.sw);return}
+  ({acc:()=>{popK=popK==='acc'?null:'acc';drawPop()},set:()=>{popK=popK==='set'?null:'set';drawPop()},add:addAcc,send:sendFb,logout:signOut,shop:()=>{view='plans';popK=null;drawPop();render()},sync:()=>sync(),syncProviders:refreshProviders,disconnectProvider, buy})[a.act]?.(el);
+});
+document.addEventListener('change',e=>{
+  const i=e.target;
+  if(i.id==='lg'){lang=i.value;db.set('lang',lang);applyLang();render();drawPop()}
+});
+
+applyLang();
+
+/* ---------- Subscription status: server is authoritative ---------- */
+async function sync(){
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session)return false;
+  try{
+    const response=await fetch('/api/status',{headers:{Authorization:`Bearer ${session.access_token}`},cache:'no-store'});
+    if(!response.ok)throw new Error('Billing status request failed');
+    const result=await response.json();
+    TRIAL=Number(result.trialStart)||Date.now();
+    SUB={active:!!result.active,status:result.status||'trialing'};
+    billingLoaded=true;billingError='';
+    if(currentUser&&me&&!cloudReady&&!locked()){cloudReady=true;scheduleCloudSave();}
+    if(me)render();
+    return true;
+  }catch(error){console.error('Subscription status unavailable:',error);billingLoaded=false;billingError='Could not verify your subscription. Check the server settings and try again.';if(me)render();return false;}
+}
+
+/* ---------- Shop: 7 days free, then $3 / month through Dodo Payments ---------- */
+function drawPlans(){
+  const label=SUB.active?'✓ Subscription active':t('sub');
+  main.innerHTML=`<section class="card"><h2>${t('shop')}</h2>${locked()&&!billingError?`<p class="bad">${t('over')}</p>`:''}${billingError?`<p class="bad">${billingError}</p><button class="btn btn-secondary" data-act="sync">Retry verification</button>`:''}
+<div class="st" style="margin-top:14px"><b>AI Battery Pro</b><div style="font-size:30px;font-weight:700">$3 <span class="mute" style="font-size:13px">/ month</span></div>
+<div class="mute">${t('trial')}</div><div class="row"><button class="btn" data-act="buy"${SUB.active?' disabled':''}>${label}</button></div></div></section>`;
+}
+async function buy(){
+  if(SUB.active)return;
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session)return;
+  const button=main.querySelector('[data-act="buy"]');if(button){button.disabled=true;button.textContent='Connecting to checkout…';}
+  try{
+    const response=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:'{}'});
+    const result=await response.json();
+    if(response.ok&&result.url){location.href=result.url;return;}
+    if(button){button.disabled=false;button.textContent=SUB.active?'✓ Subscription active':t('sub');}
+    if(result.error==='payments_not_configured')alert('Payments are not configured yet.');
+    else if(result.error==='subscription_already_active'){await sync();}
+    else alert('Could not start checkout. Please check the payment configuration.');
+  }catch(error){console.error(error);if(button){button.disabled=false;button.textContent=SUB.active?'✓ Subscription active':t('sub');}alert('Network error. Please try again.');}
+}
+
+/* ---------- Authentication ---------- */
+let authMode='signin',authServiceReady=false,authServiceError='';
+const AUTH_COPY={
+en:{welcome:'Welcome back',signinIntro:'Sign in to continue to your private AI usage dashboard.',createTitle:'Create your AI Battery account',createIntro:'Start with 7 days free, then $3/month.',resetTitle:'Reset your password',resetIntro:'We will send a password reset link to your email.',updateTitle:'Choose a new password',updateIntro:'Set a new password for your account.',email:'Email address',password:'Password',newPassword:'New password',emailPlaceholder:'you@example.com',passwordPlaceholder:'At least 8 characters',signin:'Sign in',signup:'Create account',reset:'Send reset link',update:'Save new password',forgot:'Forgot password?',create:'Create account',already:'Already have an account? Sign in',back:'Back to sign in',wait:'Please wait…',confirm:'Check your email and confirm your address before signing in.',resetSent:'Password reset instructions have been sent if that email is registered.',updated:'Password updated. You can now sign in.',signedOut:'You have been signed out.',signedIn:'Signed-in account',workspace:'Workspace name',logout:'Sign out',config:'Setup required: add your Supabase project URL and publishable (anon) key to config.js. Never put the service-role key in this file.'},
+ru:{welcome:'С возвращением',signinIntro:'Войдите, чтобы открыть личную панель расходов на ИИ.',createTitle:'Создать аккаунт AI Battery',createIntro:'Первые 7 дней бесплатно, затем $3 в месяц.',resetTitle:'Сброс пароля',resetIntro:'Мы отправим ссылку для сброса пароля на вашу почту.',updateTitle:'Новый пароль',updateIntro:'Установите новый пароль для аккаунта.',email:'Электронная почта',password:'Пароль',newPassword:'Новый пароль',emailPlaceholder:'you@example.com',passwordPlaceholder:'Не менее 8 символов',signin:'Войти',signup:'Создать аккаунт',reset:'Отправить ссылку',update:'Сохранить пароль',forgot:'Забыли пароль?',create:'Создать аккаунт',already:'Уже есть аккаунт? Войти',back:'Вернуться ко входу',wait:'Подождите…',confirm:'Проверьте почту и подтвердите адрес перед входом.',resetSent:'Если адрес зарегистрирован, инструкции для сброса пароля отправлены.',updated:'Пароль обновлён. Теперь можно войти.',signedOut:'Вы вышли из аккаунта.',signedIn:'Аккаунт',workspace:'Название профиля',logout:'Выйти',config:'Настройте URL проекта Supabase и публичный ключ в config.js. Секретный service-role key нельзя помещать в этот файл.'},
+uz:{welcome:'Qaytganingiz bilan',signinIntro:'Shaxsiy AI xarajatlar paneliga kirish uchun tizimga kiring.',createTitle:'AI Battery akkauntini yaratish',createIntro:'Dastlabki 7 kun bepul, keyin oyiga $3.',resetTitle:'Parolni tiklash',resetIntro:'Parolni tiklash havolasini emailingizga yuboramiz.',updateTitle:'Yangi parol tanlang',updateIntro:'Akkauntingiz uchun yangi parol o‘rnating.',email:'Elektron pochta',password:'Parol',newPassword:'Yangi parol',emailPlaceholder:'you@example.com',passwordPlaceholder:'Kamida 8 ta belgi',signin:'Kirish',signup:'Akkaunt yaratish',reset:'Tiklash havolasini yuborish',update:'Parolni saqlash',forgot:'Parolni unutdingizmi?',create:'Akkaunt yaratish',already:'Akkauntingiz bormi? Kirish',back:'Kirishga qaytish',wait:'Kuting…',confirm:'Emailingizni tekshiring va kirishdan oldin manzilni tasdiqlang.',resetSent:'Agar bu email ro‘yxatdan o‘tgan bo‘lsa, parolni tiklash ko‘rsatmalari yuborildi.',updated:'Parol yangilandi. Endi tizimga kirishingiz mumkin.',signedOut:'Akkauntdan chiqdingiz.',signedIn:'Tizimga kirilgan akkaunt',workspace:'Profil nomi',logout:'Chiqish',config:'config.js faylida Supabase loyiha URL manzili va ochiq kalitini kiriting. Service-role maxfiy kalitini bu faylga yozmang.'},
+es:{welcome:'Bienvenido de nuevo',signinIntro:'Inicia sesión para abrir tu panel privado de gastos de IA.',createTitle:'Crear cuenta de AI Battery',createIntro:'Primeros 7 días gratis y después 3 $ al mes.',resetTitle:'Restablecer contraseña',resetIntro:'Enviaremos un enlace para restablecer tu contraseña.',updateTitle:'Elige una contraseña nueva',updateIntro:'Establece una nueva contraseña para tu cuenta.',email:'Correo electrónico',password:'Contraseña',newPassword:'Nueva contraseña',emailPlaceholder:'you@example.com',passwordPlaceholder:'Al menos 8 caracteres',signin:'Iniciar sesión',signup:'Crear cuenta',reset:'Enviar enlace',update:'Guardar contraseña',forgot:'¿Olvidaste tu contraseña?',create:'Crear cuenta',already:'¿Ya tienes cuenta? Inicia sesión',back:'Volver al inicio de sesión',wait:'Espera…',confirm:'Revisa tu correo y confirma la dirección antes de iniciar sesión.',resetSent:'Si el correo está registrado, se enviaron las instrucciones.',updated:'Contraseña actualizada. Ya puedes iniciar sesión.',signedOut:'Has cerrado sesión.',signedIn:'Cuenta conectada',workspace:'Nombre del espacio',logout:'Cerrar sesión',config:'Añade la URL de Supabase y la clave pública a config.js. No pongas la clave secreta del servicio en ese archivo.'},
+fr:{welcome:'Bon retour',signinIntro:'Connectez-vous pour ouvrir votre tableau de bord privé.',createTitle:'Créer un compte AI Battery',createIntro:'7 premiers jours gratuits, puis 3 $ par mois.',resetTitle:'Réinitialiser le mot de passe',resetIntro:'Nous vous enverrons un lien de réinitialisation par e-mail.',updateTitle:'Choisir un nouveau mot de passe',updateIntro:'Définissez un nouveau mot de passe pour votre compte.',email:'Adresse e-mail',password:'Mot de passe',newPassword:'Nouveau mot de passe',emailPlaceholder:'you@example.com',passwordPlaceholder:'8 caractères minimum',signin:'Se connecter',signup:'Créer un compte',reset:'Envoyer le lien',update:'Enregistrer le mot de passe',forgot:'Mot de passe oublié ?',create:'Créer un compte',already:'Déjà un compte ? Se connecter',back:'Retour à la connexion',wait:'Patientez…',confirm:'Vérifiez votre boîte mail et confirmez votre adresse avant de vous connecter.',resetSent:'Si cette adresse est enregistrée, les instructions ont été envoyées.',updated:'Mot de passe mis à jour. Vous pouvez vous connecter.',signedOut:'Vous êtes déconnecté.',signedIn:'Compte connecté',workspace:'Nom du profil',logout:'Se déconnecter',config:'Ajoutez l’URL Supabase et la clé publique dans config.js. Ne mettez jamais la clé secrète du service dans ce fichier.'},
+de:{welcome:'Willkommen zurück',signinIntro:'Melde dich an, um dein privates KI-Ausgaben-Dashboard zu öffnen.',createTitle:'AI-Battery-Konto erstellen',createIntro:'Die ersten 7 Tage kostenlos, danach 3 $ pro Monat.',resetTitle:'Passwort zurücksetzen',resetIntro:'Wir senden dir einen Link zum Zurücksetzen des Passworts.',updateTitle:'Neues Passwort wählen',updateIntro:'Lege ein neues Passwort für dein Konto fest.',email:'E-Mail-Adresse',password:'Passwort',newPassword:'Neues Passwort',emailPlaceholder:'you@example.com',passwordPlaceholder:'Mindestens 8 Zeichen',signin:'Anmelden',signup:'Konto erstellen',reset:'Link senden',update:'Passwort speichern',forgot:'Passwort vergessen?',create:'Konto erstellen',already:'Du hast schon ein Konto? Anmelden',back:'Zurück zur Anmeldung',wait:'Bitte warten…',confirm:'Prüfe deine E-Mail und bestätige die Adresse vor der Anmeldung.',resetSent:'Falls die E-Mail registriert ist, wurden die Anweisungen gesendet.',updated:'Passwort aktualisiert. Du kannst dich jetzt anmelden.',signedOut:'Du wurdest abgemeldet.',signedIn:'Angemeldetes Konto',workspace:'Profilname',logout:'Abmelden',config:'Füge die Supabase-Projekt-URL und den öffentlichen Schlüssel zu config.js hinzu. Der geheime Service-Role-Schlüssel gehört nicht in diese Datei.'},
+zh:{welcome:'欢迎回来',signinIntro:'登录以打开你的 AI 支出仪表板。',createTitle:'创建 AI Battery 账户',createIntro:'前 7 天免费，之后每月 3 美元。',resetTitle:'重置密码',resetIntro:'我们会向你的邮箱发送密码重置链接。',updateTitle:'设置新密码',updateIntro:'为你的账户设置新密码。',email:'电子邮箱',password:'密码',newPassword:'新密码',emailPlaceholder:'you@example.com',passwordPlaceholder:'至少 8 个字符',signin:'登录',signup:'创建账户',reset:'发送重置链接',update:'保存新密码',forgot:'忘记密码？',create:'创建账户',already:'已有账户？登录',back:'返回登录',wait:'请稍候…',confirm:'请检查邮箱并确认地址，然后再登录。',resetSent:'如果该邮箱已注册，重置说明已发送。',updated:'密码已更新，现在可以登录。',signedOut:'你已退出登录。',signedIn:'已登录账户',workspace:'工作区名称',logout:'退出登录',config:'请在 config.js 中填写 Supabase 项目 URL 和公开密钥。不要把 service-role 密钥放入此文件。'},
+pt:{welcome:'Boas-vindas de volta',signinIntro:'Entre para abrir seu painel privado de gastos com IA.',createTitle:'Criar conta AI Battery',createIntro:'Primeiros 7 dias grátis e depois US$ 3 por mês.',resetTitle:'Redefinir senha',resetIntro:'Enviaremos um link de redefinição para seu e-mail.',updateTitle:'Escolha uma nova senha',updateIntro:'Defina uma nova senha para sua conta.',email:'E-mail',password:'Senha',newPassword:'Nova senha',emailPlaceholder:'you@example.com',passwordPlaceholder:'Pelo menos 8 caracteres',signin:'Entrar',signup:'Criar conta',reset:'Enviar link',update:'Salvar senha',forgot:'Esqueceu a senha?',create:'Criar conta',already:'Já tem uma conta? Entrar',back:'Voltar para entrar',wait:'Aguarde…',confirm:'Confira seu e-mail e confirme o endereço antes de entrar.',resetSent:'Se o e-mail estiver registrado, as instruções foram enviadas.',updated:'Senha atualizada. Agora você pode entrar.',signedOut:'Você saiu da conta.',signedIn:'Conta conectada',workspace:'Nome do perfil',logout:'Sair',config:'Adicione a URL do Supabase e a chave pública ao config.js. Nunca coloque a chave secreta de serviço nesse arquivo.'},
+tr:{welcome:'Tekrar hoş geldin',signinIntro:'Kişisel yapay zekâ harcama panonu açmak için giriş yap.',createTitle:'AI Battery hesabı oluştur',createIntro:'İlk 7 gün ücretsiz, ardından ayda 3 $.',resetTitle:'Parolayı sıfırla',resetIntro:'Parola sıfırlama bağlantısını e-postana göndereceğiz.',updateTitle:'Yeni parola seç',updateIntro:'Hesabın için yeni bir parola belirle.',email:'E-posta adresi',password:'Parola',newPassword:'Yeni parola',emailPlaceholder:'you@example.com',passwordPlaceholder:'En az 8 karakter',signin:'Giriş yap',signup:'Hesap oluştur',reset:'Bağlantı gönder',update:'Parolayı kaydet',forgot:'Parolanı mı unuttun?',create:'Hesap oluştur',already:'Zaten hesabın var mı? Giriş yap',back:'Girişe dön',wait:'Bekleyin…',confirm:'Giriş yapmadan önce e-postanı kontrol edip adresini doğrula.',resetSent:'E-posta kayıtlıysa sıfırlama talimatları gönderildi.',updated:'Parola güncellendi. Şimdi giriş yapabilirsin.',signedOut:'Hesaptan çıkış yaptın.',signedIn:'Giriş yapılan hesap',workspace:'Profil adı',logout:'Çıkış yap',config:'Supabase proje URL’sini ve herkese açık anahtarı config.js dosyasına ekle. Gizli service-role anahtarını bu dosyaya koyma.'},
+ar:{welcome:'مرحبًا بعودتك',signinIntro:'سجّل الدخول لفتح لوحة متابعة نفقات الذكاء الاصطناعي الخاصة بك.',createTitle:'إنشاء حساب AI Battery',createIntro:'أول 7 أيام مجانًا، ثم 3 دولارات شهريًا.',resetTitle:'إعادة تعيين كلمة المرور',resetIntro:'سنرسل رابط إعادة تعيين كلمة المرور إلى بريدك.',updateTitle:'اختر كلمة مرور جديدة',updateIntro:'أنشئ كلمة مرور جديدة لحسابك.',email:'البريد الإلكتروني',password:'كلمة المرور',newPassword:'كلمة مرور جديدة',emailPlaceholder:'you@example.com',passwordPlaceholder:'8 أحرف على الأقل',signin:'تسجيل الدخول',signup:'إنشاء حساب',reset:'إرسال الرابط',update:'حفظ كلمة المرور',forgot:'نسيت كلمة المرور؟',create:'إنشاء حساب',already:'لديك حساب بالفعل؟ تسجيل الدخول',back:'العودة لتسجيل الدخول',wait:'يرجى الانتظار…',confirm:'تحقق من بريدك وأكد عنوانك قبل تسجيل الدخول.',resetSent:'إذا كان البريد مسجلًا، فقد أُرسلت تعليمات إعادة التعيين.',updated:'تم تحديث كلمة المرور. يمكنك تسجيل الدخول الآن.',signedOut:'تم تسجيل الخروج.',signedIn:'الحساب المسجل',workspace:'اسم مساحة العمل',logout:'تسجيل الخروج',config:'أضف رابط مشروع Supabase والمفتاح العام إلى config.js. لا تضع مفتاح service-role السري في هذا الملف.'}
+};
+const ax=key=>(AUTH_COPY[lang]||AUTH_COPY.en)[key]||AUTH_COPY.en[key];
+function authMessage(message,isError=false){const box=$('auth-message');box.textContent=message||'';box.classList.toggle('error',!!isError);}
+function renderAuth(){
+  const title=authMode==='signup'?ax('createTitle'):authMode==='reset'?ax('resetTitle'):authMode==='update'?ax('updateTitle'):ax('welcome');
+  const intro=authMode==='signup'?ax('createIntro'):authMode==='reset'?ax('resetIntro'):authMode==='update'?ax('updateIntro'):ax('signinIntro');
+  const passLabel=authMode==='update'?ax('newPassword'):ax('password');
+  const needsPassword=authMode!=='reset';
+  $('auth-content').innerHTML=`<h1>${title}</h1><p>${intro}</p>
+<form id="auth-form" class="auth-form">
+${authMode!=='update'?`<label>${ax('email')}<input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="${ax('emailPlaceholder')}"></label>`:''}
+${needsPassword?`<label>${passLabel}<input id="auth-password" type="password" autocomplete="${authMode==='signin'?'current-password':'new-password'}" minlength="8" required placeholder="${ax('passwordPlaceholder')}"></label>`:''}
+<button class="btn" type="submit">${authMode==='signup'?ax('signup'):authMode==='reset'?ax('reset'):authMode==='update'?ax('update'):ax('signin')}</button>
+</form>
+<div class="auth-links">${authMode==='signin'?`<button class="auth-link" type="button" data-auth-mode="reset">${ax('forgot')}</button><button class="auth-link" type="button" data-auth-mode="signup">${ax('create')}</button>`:authMode==='signup'?`<button class="auth-link" type="button" data-auth-mode="signin">${ax('already')}</button>`:`<button class="auth-link" type="button" data-auth-mode="signin">${ax('back')}</button>`}</div>`;
+  const configured=!!(window.AI_BATTERY_CONFIG?.SUPABASE_URL&&window.AI_BATTERY_CONFIG?.SUPABASE_ANON_KEY&&!window.AI_BATTERY_CONFIG.SUPABASE_URL.includes('YOUR_PROJECT')&&!window.AI_BATTERY_CONFIG.SUPABASE_ANON_KEY.includes('YOUR_'));
+  const configReady=configured&&authServiceReady;
+  $('auth-config-note').hidden=configReady;
+  $('auth-config-note').textContent=configReady?'':authServiceError||(configured?'Connecting to the authentication service…':ax('config'));
+  $('auth-content').querySelector('button[type="submit"]').disabled=!configReady;
+}
+
+async function submitAuth(event){
+  event.preventDefault();authMessage('');
+  const email=$('auth-email')?.value.trim()||'',password=$('auth-password')?.value||'';
+  const submit=$('auth-form').querySelector('[type="submit"]');submit.disabled=true;submit.textContent=ax('wait');
+  try{
+    if(authMode==='signup'){
+      const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error)throw error;
+      if(data.session){await mountUser(data.session);}
+      else authMessage(ax('confirm'));
+    }else if(authMode==='signin'){
+      const {data,error}=await supabase.auth.signInWithPassword({email,password});
+      if(error)throw error;await mountUser(data.session);
+    }else if(authMode==='reset'){
+      const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      if(error)throw error;authMessage(ax('resetSent'));
+    }else if(authMode==='update'){
+      const {error}=await supabase.auth.updateUser({password});if(error)throw error;
+      await supabase.auth.signOut();authMode='signin';authMessage(ax('updated'));renderAuth();
+    }
+  }catch(error){authMessage(error.message||'Authentication failed. Please try again.',true);}
+  finally{const btn=$('auth-form')?.querySelector('[type="submit"]');if(btn)btn.disabled=false;}
+}
+$('auth-content').addEventListener('submit',submitAuth);
+$('auth-content').addEventListener('click',event=>{
+  const button=event.target.closest('[data-auth-mode]');if(!button)return;
+  authMode=button.dataset.authMode;authMessage('');renderAuth();
+});
+function clearScopedUserCache(){
+  const prefix=storageScope;
+  try{for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith(prefix))localStorage.removeItem(key);}}catch(error){}
+  mem.clear();storageScope='ai-battery:guest:';cloudReady=false;billingLoaded=false;TRIAL=null;SUB={active:false};me=null;accounts=[];fbs=[];providerData={};view='site';cur='claude';popK=null;
+}
+async function signOut(){
+  await supabase.auth.signOut();clearScopedUserCache();mountedUserId=null;currentUser=null;
+  $('app-root').hidden=true;$('auth-root').hidden=false;authMode='signin';renderAuth();authMessage(ax('signedOut'));
+}
+async function mountUser(session,force=false){
+  if(!session?.user){$('app-root').hidden=true;$('auth-root').hidden=false;renderAuth();return;}
+  if(mountedUserId===session.user.id&&!force)return;
+  currentUser=session.user;mountedUserId=session.user.id;providerData={};
+  $('auth-root').hidden=true;$('app-root').hidden=false;
+  try{
+    billingLoaded=false;billingError='';TRIAL=null;SUB={active:false};
+    await sync();
+    await loadCloudData(currentUser);
+    accounts=db.get('accounts',[]);fbs=db.get('feedback',[]);
+    lang=db.get('lang',lang);if(!L[lang])lang='en';applyLang();
+    switchTo(db.get('me',accounts[0]?.id));
+    await loadProviderData(true);
+    if(location.search.includes('checkout=return')){
+      history.replaceState(null,'',location.pathname);
+      let attempts=0;const retry=async()=>{await sync();if(!SUB.active&&++attempts<10)setTimeout(retry,2500);};setTimeout(retry,1200);
+    }
+  }catch(error){
+    mountedUserId=null;cloudReady=false;console.error(error);$('app-root').hidden=true;$('auth-root').hidden=false;
+    authMessage(error.message||'Could not load your account data.',true);
+  }
+}
+
+async function start(){
+  renderAuth();
+  const cfg=window.AI_BATTERY_CONFIG||{};
+  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY||cfg.SUPABASE_URL.includes('YOUR_PROJECT')||cfg.SUPABASE_ANON_KEY.includes('YOUR_'))return;
+  try{
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    supabase=createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    authServiceReady=true;authServiceError='';renderAuth();
+    supabase.auth.onAuthStateChange((event,session)=>{
+      setTimeout(()=>{
+        if(event==='PASSWORD_RECOVERY'){authMode='update';$('auth-root').hidden=false;$('app-root').hidden=true;renderAuth();}
+        else if(session)mountUser(session);
+        else if(event==='SIGNED_OUT'){clearScopedUserCache();mountedUserId=null;currentUser=null;$('app-root').hidden=true;$('auth-root').hidden=false;authMode='signin';renderAuth();}
+      },0);
+    });
+    const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;
+    await mountUser(session);
+  }catch(error){console.error('App startup:',error);authServiceError='Could not load the authentication client. Check your internet connection and reload.';renderAuth();authMessage('Could not connect to the authentication service. Check config.js and your Supabase project.',true);}
+}
+
+start();
+let providerPollingTimer=null;
+providerPollingTimer=setInterval(()=>{
+  if(currentUser && document.visibilityState==='visible') refreshProviders();
+},5*60*1000);
+document.addEventListener('visibilitychange',()=>{
+  if(currentUser && document.visibilityState==='visible') refreshProviders();
+});
+</script>
+</body>
+</html>
